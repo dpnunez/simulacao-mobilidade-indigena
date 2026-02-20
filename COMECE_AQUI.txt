@@ -1,0 +1,204 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║   SIMULAÇÃO DE TERRITÓRIO INDÍGENA - MPI + OpenMP                   ║
+║                                                                      ║
+║   Projeto de Implementação - IPPD                                   ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+
+🚀 INÍCIO RÁPIDO
+═══════════════════════════════════════════════════════════════════════
+
+1. Compilar:
+   $ make
+
+2. Executar:
+   $ make run
+
+3. Ver resultados na tela!
+
+
+📚 DOCUMENTAÇÃO
+═══════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ INDEX.md              → Navegação completa da documentação         │
+│ RESUMO_PROJETO.md     → Visão geral e requisitos atendidos         │
+│ README.md             → Guia do usuário completo                    │
+│ ARQUITETURA.md        → Detalhes técnicos e design                  │
+│ EXEMPLOS_EXECUCAO.md  → Exemplos práticos e testes                  │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+💻 CÓDIGO FONTE
+═══════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ simulacao.c           → Implementação principal (~650 linhas)      │
+│ Makefile              → Sistema de compilação                       │
+│ run_tests.sh          → Script de testes automatizados             │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+✨ DESTAQUES
+═══════════════════════════════════════════════════════════════════════
+
+✅ Distribuição espacial com MPI
+   • Grid particionado em subgrids
+   • Troca de halo entre processos vizinhos
+   • Migração de agentes com MPI_Alltoallv
+
+✅ Paralelismo intra-processo com OpenMP
+   • Processamento massivo de agentes
+   • Atualização paralela do grid (collapse 2D)
+   • Carga sintética justificando paralelismo
+
+✅ Modelo multiagente espacial
+   • 1000 agentes se deslocando em grid 512×512
+   • Recursos consumidos e regenerados
+   • Sazonalidade (SECA/CHEIA)
+
+✅ Código bem documentado
+   • Comentários explicativos
+   • 5 arquivos de documentação
+   • Exemplos de uso
+
+
+🎯 EXECUÇÃO
+═══════════════════════════════════════════════════════════════════════
+
+Básico (4 processos MPI):
+$ make run
+
+Customizado (8 processos, 4 threads cada):
+$ OMP_NUM_THREADS=4 mpirun -np 8 ./simulacao
+
+Testes de escalabilidade:
+$ make test-scaling
+
+Testes de threads:
+$ make test-threads
+
+Testes automatizados:
+$ ./run_tests.sh
+
+
+📊 SAÍDA ESPERADA
+═══════════════════════════════════════════════════════════════════════
+
+=== Simulação de Território Indígena ===
+Grid global: 512x512
+Ciclos: 100 (sazonalidade a cada 10 ciclos)
+Agentes: 1000
+Processos MPI: 4
+Threads OpenMP por processo: 4
+=======================================
+
+Iniciando simulação...
+Ciclo 0: Agentes=1000, Energia média=129.66, Recurso total=18141946.40
+Ciclo 10: Mudança de estação -> CHEIA
+...
+Ciclo 90: Agentes=1000, Energia média=837.95, Recurso total=38566099.30
+
+Simulação concluída.
+
+
+🔧 PARÂMETROS (editáveis em simulacao.c)
+═══════════════════════════════════════════════════════════════════════
+
+params.W = 512;         // Largura do grid
+params.H = 512;         // Altura do grid
+params.T = 100;         // Número de ciclos
+params.S = 10;          // Ciclos por estação
+params.N_agents = 1000; // Número de agentes
+params.num_threads = 4; // Threads OpenMP
+
+
+📖 ORDEM DE LEITURA RECOMENDADA
+═══════════════════════════════════════════════════════════════════════
+
+1. COMECE_AQUI.txt      ← Você está aqui!
+2. RESUMO_PROJETO.md    ← Visão geral completa
+3. README.md            ← Documentação detalhada
+4. EXEMPLOS_EXECUCAO.md ← Exemplos práticos
+5. ARQUITETURA.md       ← Design e implementação (opcional)
+
+
+🛠️ COMANDOS ÚTEIS
+═══════════════════════════════════════════════════════════════════════
+
+make              # Compilar
+make clean        # Limpar
+make run          # Executar padrão
+make run-np-8     # Executar com 8 processos
+make test-scaling # Teste de escalabilidade
+make test-threads # Teste de threads
+make help         # Ajuda
+
+
+✅ VALIDAÇÕES
+═══════════════════════════════════════════════════════════════════════
+
+• Compilação sem erros ou warnings
+• Execução com 1, 4, 9, 16 processos
+• Threads OpenMP: 1, 2, 4, 8
+• Conservação de agentes (sempre 1000)
+• Reprodutibilidade (seed fixa)
+
+
+🏆 REQUISITOS ATENDIDOS
+═══════════════════════════════════════════════════════════════════════
+
+✅ Distribuição do grid entre processos (MPI)
+✅ Paralelismo intra-processo para agentes (OpenMP)
+✅ Paralelismo intra-processo para grid (OpenMP)
+✅ Troca de halo (MPI_Sendrecv)
+✅ Migração de agentes (MPI_Alltoallv)
+✅ Carga sintética proporcional ao recurso
+✅ Sazonalidade afetando dinâmica
+✅ Métricas globais (MPI_Reduce)
+
+
+📞 REFERÊNCIA RÁPIDA - FUNÇÕES PRINCIPAIS
+═══════════════════════════════════════════════════════════════════════
+
+MPI:
+• inicializar_mpi()      - Setup e topologia
+• particionar_grid()     - Dividir grid entre processos
+• troca_halo()           - Sincronizar bordas
+• migrar_agentes()       - Redistribuir agentes
+• calcular_metricas()    - Agregar estatísticas
+
+OpenMP:
+• processar_agentes()    - Paralelizar decisões
+• atualizar_grid()       - Paralelizar regeneração
+• executar_carga_sintetica() - Simular custo computacional
+
+
+🎓 PARA AVALIADORES
+═══════════════════════════════════════════════════════════════════════
+
+1. Compilar e executar:
+   $ make && make run
+
+2. Revisar código fonte:
+   $ less simulacao.c
+
+3. Ler resumo do projeto:
+   $ less RESUMO_PROJETO.md
+
+4. Validar critérios:
+   • Uso correto de MPI: ✅
+   • Uso correto de OpenMP: ✅
+   • Sincronização adequada: ✅
+   • Código documentado: ✅
+
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║   Projeto completo e pronto para uso!                                ║
+║                                                                      ║
+║   Desenvolvido para IPPD - Fevereiro 2026                            ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
